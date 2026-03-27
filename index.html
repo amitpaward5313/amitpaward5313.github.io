@@ -1,68 +1,81 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Simple Click Game</title>
+  <title>Catch the Falling Stars</title>
   <style>
     body {
-      font-family: Arial, sans-serif;
       text-align: center;
-      margin-top: 40px;
+      background: #f2f2ff;
+      font-family: Arial;
+      margin-top: 20px;
     }
 
     #gameArea {
       width: 400px;
-      height: 300px;
-      border: 2px solid #333;
+      height: 500px;
+      border: 3px solid #444;
       margin: 20px auto;
+      background: #dfe9ff;
       position: relative;
-      background: #f2f2f2;
+      overflow: hidden;
     }
 
-    #box {
+    .star {
       width: 40px;
       height: 40px;
-      background: red;
+      background: gold;
+      border-radius: 50%;
       position: absolute;
       cursor: pointer;
+      box-shadow: 0 0 10px orange;
+    }
+
+    h1 {
+      margin-bottom: 5px;
     }
   </style>
 </head>
 <body>
 
-  <h1>Click the Box Game 🎮</h1>
-  <p>Click the moving red box to score points!</p>
+  <h1>Catch the Falling Stars!</h1>
+  <p>Click the stars before they fall down!</p>
 
   <h2>Score: <span id="score">0</span></h2>
 
-  <div id="gameArea">
-    <div id="box"></div>
-  </div>
+  <div id="gameArea"></div>
 
   <script>
     let score = 0;
-
-    const box = document.getElementById("box");
     const gameArea = document.getElementById("gameArea");
 
-    function moveBox() {
-      const maxX = gameArea.clientWidth - box.clientWidth;
-      const maxY = gameArea.clientHeight - box.clientHeight;
+    function createStar() {
+      const star = document.createElement("div");
+      star.classList.add("star");
 
-      const randomX = Math.floor(Math.random() * maxX);
-      const randomY = Math.floor(Math.random() * maxY);
+      const randomX = Math.floor(Math.random() * (gameArea.clientWidth - 40));
+      star.style.left = randomX + "px";
+      star.style.top = "0px";
 
-      box.style.left = randomX + "px";
-      box.style.top = randomY + "px";
+      star.onclick = () => {
+        score++;
+        document.getElementById("score").innerText = score;
+        star.remove();
+      };
+
+      gameArea.appendChild(star);
+
+      let fallInterval = setInterval(() => {
+        let top = parseInt(star.style.top);
+        star.style.top = top + 5 + "px";
+
+        if (top > gameArea.clientHeight - 40) {
+          star.remove();
+          clearInterval(fallInterval);
+        }
+      }, 50);
     }
 
-    box.addEventListener("click", () => {
-      score++;
-      document.getElementById("score").textContent = score;
-      moveBox();
-    });
-
-    // move box every 1 second
-    setInterval(moveBox, 1000);
+    setInterval(createStar, 1000);
   </script>
 
 </body>
